@@ -264,21 +264,27 @@ h3,
 }
 .squad {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
   align-items: flex-end;
-  gap: 6px 4px;
+  gap: 4px;
   margin: 14px auto 4px;
   max-width: 520px;
 }
 .squad img {
-  /* Mobile: 2x2 grid with much bigger sprites. The old 4-across row was
-     capped by max-width: 24%, so on a 390px phone each sprite rendered
-     only ~100px tall and looked tiny. 2 per row lets each be ~185px tall. */
-  height: clamp(190px, 52vw, 240px);
-  width: auto;
-  max-width: 48%;
-  object-fit: contain;
+  /* Mobile: 4-across in ONE row at a medium size (~133px tall on a 390px
+     phone). The pose PNGs are 220x256 but the idle character only occupies
+     x 60-164 of the canvas — the rest is transparent side margin. So the
+     img gets a fixed narrow width with object-fit: cover, which crops only
+     that transparent margin and keeps the whole character visible, letting
+     4 sprites fit in one row at ~133px tall. (The old 4-across used
+     max-width: 24% with width auto, so each sprite was capped at ~77px
+     wide and rendered only ~90px tall; the 2x2 version was ~185px tall,
+     which the user said was too big.) */
+  height: clamp(120px, 34vw, 145px);
+  width: clamp(64px, 19vw, 84px);
+  object-fit: cover;
+  object-position: center;
   filter: drop-shadow(3px 3px 0 rgba(23, 19, 10, 0.25));
   animation: squadbob 1.6s steps(6) infinite alternate;
 }
@@ -289,7 +295,9 @@ h3,
   }
   .squad img {
     height: clamp(168px, 44vw, 240px);
+    width: auto;
     max-width: 24%;
+    object-fit: contain;
   }
 }
 .squad img:nth-child(2) {
