@@ -192,23 +192,26 @@ function fmtDate(iso: string) {
   }
 }
 
-/* Pixel-art bomb, 16x16 cells x 3px = 48x48 (Muse version). */
+/* Pixel-art bomb, 16x16 cells x 3px = 48x48.
+   Filled round body (#), white highlight (W), brown fuse (F),
+   yellow spark with orange core (S / O). Hollow outline only looked
+   like a dotted blob in-game, so the body is solid now. */
 const BOMB_MAP: string[] = [
-  "......##........",
-  ".....#..#.......",
-  "....#....#......",
-  "...#......#.....",
-  "..#........#....",
-  "..#.WW.....#....",
-  ".#..WW......#...",
-  ".#...........#..",
-  ".#...........#..",
-  "..#.........#...",
-  "..#.........#...",
-  "...#.......#....",
-  "....#.....#.....",
-  ".....#...#......",
-  "......###.......",
+  "............SS..",
+  "...........SOSS.",
+  "...........FF...",
+  "..........FF....",
+  ".....######.....",
+  "...##########...",
+  "..############..",
+  "..##WW########..",
+  "..#WWW########..",
+  "..#WW#########..",
+  "..############..",
+  "..############..",
+  "...##########...",
+  "....########....",
+  ".....######.....",
   "................",
 ];
 
@@ -242,6 +245,7 @@ export default function Home() {
   const [myIds, setMyIds] = useState<string[]>([]);
   const [spinning, setSpinning] = useState(false);
   const [spinOffset, setSpinOffset] = useState(0);
+  const offsetRef = useRef(0);
   const [winIdx, setWinIdx] = useState(-1);
   const [dareResult, setDareResult] = useState<string | null>(null);
   const [proofPreview, setProofPreview] = useState<string | null>(null);
@@ -622,13 +626,18 @@ export default function Home() {
               } else if (ch === "W") {
                 ctx.fillStyle = "#ffffff";
                 ctx.fillRect(-24 + c * 3, -24 + r * 3, 3, 3);
+              } else if (ch === "F") {
+                ctx.fillStyle = "#8a5a2b";
+                ctx.fillRect(-24 + c * 3, -24 + r * 3, 3, 3);
+              } else if (ch === "S") {
+                ctx.fillStyle = "#ffd23f";
+                ctx.fillRect(-24 + c * 3, -24 + r * 3, 3, 3);
+              } else if (ch === "O") {
+                ctx.fillStyle = "#ff7b00";
+                ctx.fillRect(-24 + c * 3, -24 + r * 3, 3, 3);
               }
             }
           }
-          ctx.fillStyle = "#ffd23f";
-          ctx.beginPath();
-          ctx.arc(16, -26, 4, 0, Math.PI * 2);
-          ctx.fill();
         } else {
           const im = it.kind === "coin" ? coinImg() : bananaImg();
           const s = it.kind === "coin" ? 42 : 54;
@@ -801,12 +810,25 @@ export default function Home() {
     setWinIdx(-1);
     const idx = Math.floor(Math.random() * DARES.length);
     const cardStep = 180;
-    const target = (15 + idx) * cardStep;
+    // Spin forward from wherever the track currently is (always >= 900px
+    // of travel, so every spin feels long), landing on a real dare card.
+    const target = offsetRef.current + 900 + idx * cardStep;
+    offsetRef.current = target;
     setSpinOffset(target);
     window.setTimeout(() => {
-      setWinIdx(15 + idx);
+      const win = target / cardStep;
+      setWinIdx(win);
       setDareResult(DARES[idx]);
       setSpinning(false);
+      // Seamless loop: shift the track back by whole 5-card cycles (900px).
+      // The track repeats every 5 cards, so this jump is invisible, the
+      // winning card stays exactly where it landed, and the offset can
+      // never walk off the end of the track (no blank space after dare 5).
+      const cycles = Math.floor((target - 900) / 900);
+      const norm = target - cycles * 900;
+      offsetRef.current = norm;
+      setSpinOffset(norm);
+      setWinIdx(win - cycles * 5);
     }, 3750);
   };
 
@@ -1281,7 +1303,10 @@ export default function Home() {
                       : "none",
                   }}
                 >
-                  {[...DARES, ...DARES, ...DARES, ...DARES].map((d, i) => (
+                  {/* 8 repeats (40 cards): the track is far longer than any
+                      spin target, so the view can never run past the last
+                      card into blank space. */}
+                  {[...DARES, ...DARES, ...DARES, ...DARES, ...DARES, ...DARES, ...DARES, ...DARES].map((d, i) => (
                     <div key={i} className={`dare-card${i === winIdx ? " win" : ""}`}>
                       <span className="no">DARE {(i % 5) + 1}</span>
                       <p>{d}</p>
