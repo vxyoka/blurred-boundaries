@@ -264,19 +264,33 @@ h3,
 }
 .squad {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: flex-end;
-  gap: 2px;
+  gap: 6px 4px;
   margin: 14px auto 4px;
   max-width: 520px;
 }
 .squad img {
-  height: clamp(168px, 44vw, 240px);
+  /* Mobile: 2x2 grid with much bigger sprites. The old 4-across row was
+     capped by max-width: 24%, so on a 390px phone each sprite rendered
+     only ~100px tall and looked tiny. 2 per row lets each be ~185px tall. */
+  height: clamp(190px, 52vw, 240px);
   width: auto;
-  max-width: 24%;
+  max-width: 48%;
   object-fit: contain;
   filter: drop-shadow(3px 3px 0 rgba(23, 19, 10, 0.25));
   animation: squadbob 1.6s steps(6) infinite alternate;
+}
+@media (min-width: 760px) {
+  .squad {
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+  .squad img {
+    height: clamp(168px, 44vw, 240px);
+    max-width: 24%;
+  }
 }
 .squad img:nth-child(2) {
   animation-delay: 0.2s;
@@ -319,10 +333,12 @@ h3,
   opacity: 0.85;
 }
 
-/* Character select */
+/* Character select: one card per row on phones, stacked vertically
+   (satu-satu berjejer ke bawah) so each description reads neatly.
+   4-column grid only on wide screens. */
 .char-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 14px;
 }
 @media (min-width: 760px) {
@@ -440,6 +456,9 @@ h3,
   background: #fff6d8;
   border: 3px solid #ffdf3d;
   object-fit: contain;
+  /* Breathing room so the sprite's head can never touch the frame edge. */
+  padding: 4px;
+  box-sizing: border-box;
 }
 .preview-bar p {
   font-size: 20px;
