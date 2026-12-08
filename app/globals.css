@@ -1,0 +1,23 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #ffd23f;
+  font-family: "VT323", "Courier New", monospace;
+}
+body {
+  min-height: 100vh;
+}
+button {
+  font-family: "VT323", "Courier New", monospace;
+}
+img {
+  image-rendering: pixelated;
+}
+canvas {
+  image-rendering: pixelated;
+  touch-action: none;
+}
