@@ -48,7 +48,15 @@ const MOOD_LABEL: Record<Mood, string> = {
   hurt: "Hurt",
   gameover: "Game Over",
 };
+const MOOD_LINE: Record<Mood, string> = {
+  idle: "santai menunggu pisang jatuh…",
+  happy: "senang dapat pisang!",
+  excited: "siap panen pisang, gas!",
+  hurt: "aduh, kena bom…",
+  gameover: "kalah, tapi tetap semangat!",
+};
 
+/* Order + accent colours match the Muse Space version. */
 const CHARS: {
   id: CharId;
   name: string;
@@ -58,26 +66,26 @@ const CHARS: {
   {
     id: "ryul",
     name: "Ryul",
-    color: "#7b5cff",
+    color: "#7A5CFF",
     desc: "Si bapack bapack fb yang selalu tebar meme di BLUBEN, kerja nya kalau ga tebar meme ya bucinan sama Bel. Oh iya, tapi Ryul adalah pendengar yang baik dan pemberi solusi, itu lah point plus dia.",
-  },
-  {
-    id: "belliard",
-    name: "Belliard",
-    color: "#ff5c8a",
-    desc: "Si ketua Bluben yang imut tapi sangat tegas, kerja nya kalau ga bully Waverly ya sering ketawa karena kelakuan member nya. Oh iya, tapi Bel adalah ketua yang bijaksana dan juga tegas dalam menyampaikan hal yang penting, itu lah point plus dia.",
-  },
-  {
-    id: "waverly",
-    name: "Waverly",
-    color: "#e8a100",
-    desc: "Si pelawak yang gak segan buat keluarin jokes ter-GONG nya, kerja nya kalau ga excited buat gibah ya nahan pup. Oh iya, tapi Wapey adalah anak yang selalu ada dan selalu solid, itu lah point plus dia.",
   },
   {
     id: "jasper",
     name: "Jasper",
-    color: "#2f9e44",
-    desc: "Si bungsu yang kelakunnya jauh dari kata bungsu, kerja nya kalau ga tuker jokes jomok sama Waverly ya ketawain kelakuan abang abangnya. Oh iya, tapi Jasper adalah anak yang berempati dan selalu ada, itu lah poin plus dia",
+    color: "#35B6D9",
+    desc: "Si bungsu yang kelakunnya jauh dari kata bungsu, kerja nya kalau ga tuker jokes jomok sama Waverly ya ketawain kelakuan abang abangnya. Oh iya, tapi Jasper adalah anak yang berempati dan selalu ada, itu lah poin plus dia.",
+  },
+  {
+    id: "waverly",
+    name: "Waverly",
+    color: "#FFC800",
+    desc: "Si pelawak yang gak segan buat keluarin jokes ter-GONG nya, kerja nya kalau ga excited buat gibah ya nahan pup. Oh iya, tapi Wapey adalah anak yang selalu ada dan selalu solid, itu lah point plus dia.",
+  },
+  {
+    id: "belliard",
+    name: "Belliard",
+    color: "#FF6B9D",
+    desc: "Si ketua Bluben yang imut tapi sangat tegas, kerja nya kalau ga bully Waverly ya sering ketawa karena kelakuan member nya. Oh iya, tapi Bel adalah ketua yang bijaksana dan juga tegas dalam menyampaikan hal yang penting, itu lah point plus dia.",
   },
 ];
 
@@ -89,15 +97,68 @@ const DARES: string[] = [
   "Pasang meme muse sendiri untuk AVA dan ganti display name \u201CFOLLOW BLUBEN FOR BETTER LIFE\u201D",
 ];
 
+const HOW_ITEMS: { icon: string; title: string; text: string }[] = [
+  {
+    icon: "🍌",
+    title: "TANGKAP PISANG",
+    text: "Gerakkan karakter ke kiri-kanan. Setiap pisang yang masuk keranjang = +10 poin. Kumpulkan 150 poin untuk menang!",
+  },
+  {
+    icon: "🪙",
+    title: "KOIN EMAS",
+    text: "Kadang ada koin emas ikut jatuh — tangkap buat bonus +25 poin! Koin nggak mengurangi nyawa dan nggak memutus combo.",
+  },
+  {
+    icon: "💣",
+    title: "HINDARI BOM",
+    text: "Bom yang tertangkap meledak dan mengurangi 1 nyawa. Kamu punya 3 nyawa — habis = game over!",
+  },
+  {
+    icon: "🖱️",
+    title: "KONTROL",
+    text: "Keyboard: ◀ ▶ atau A / D. HP: seret jari di layar, atau tahan tombol ◀ ▶ di bawah layar.",
+  },
+  {
+    icon: "✨",
+    title: "COMBO",
+    text: "Tangkap pisang beruntun tanpa kena bom buat bikin karaktermu EXCITED. Makin lama main, jatuhnya makin cepat!",
+  },
+  {
+    icon: "🏆",
+    title: "DARE CAROUSEL",
+    text: "Kalah? Putar carousel-nya dan terima dare seru bertema BANANAS!",
+  },
+  {
+    icon: "⭐",
+    title: "MAKE A WISH",
+    text: "Menang = kesempatan menulis wish mensiversary ke-10 untuk Blurred Boundaries. Wish-mu tersimpan di database bersama Wish Wall dan bisa kamu save sebagai favorit.",
+  },
+];
+
 const WIN_TARGET = 150;
-const CW = 390;
-const CH = 540;
-const CHAR_H = 144;
+/* Stage size matches the Muse version: 420 x 560 internal canvas. */
+const CW = 420;
+const CH = 560;
+const CHAR_H = 166;
 const BASKET_W = 72;
+const BASKET_Y = CH - 120;
 const CATCH_R = 46;
 const BEST_KEY = "bb_best_v1";
 const SAVED_KEY = "bb_saved_v1";
 const CHAR_KEY = "bb_char_v1";
+const MY_KEY = "bb_my_wishes_v1";
+
+const SKY_BANANAS: { left: number; top: number; dur: number }[] = [
+  { left: 4, top: 8, dur: 6.2 },
+  { left: 16, top: 62, dur: 8.4 },
+  { left: 28, top: 22, dur: 7.1 },
+  { left: 41, top: 78, dur: 9.3 },
+  { left: 55, top: 12, dur: 6.8 },
+  { left: 64, top: 55, dur: 8.9 },
+  { left: 76, top: 30, dur: 7.6 },
+  { left: 86, top: 70, dur: 6.4 },
+  { left: 93, top: 18, dur: 9.8 },
+];
 
 type Item = {
   kind: "banana" | "coin" | "bomb";
@@ -116,19 +177,40 @@ type Particle = {
   color: string;
   size: number;
 };
-type FloatText = { x: number; y: number; text: string; life: number };
+type FloatText = { x: number; y: number; text: string; life: number; bad?: boolean };
 
+const MONTHS_ID = [
+  "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+  "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
+];
 function fmtDate(iso: string) {
   try {
-    return new Date(iso).toLocaleDateString("id-ID", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
+    const d = new Date(iso);
+    return `${d.getDate()} ${MONTHS_ID[d.getMonth()]} ${d.getFullYear()}`;
   } catch {
     return iso;
   }
 }
+
+/* Pixel-art bomb, 16x16 cells x 3px = 48x48 (Muse version). */
+const BOMB_MAP: string[] = [
+  "......##........",
+  ".....#..#.......",
+  "....#....#......",
+  "...#......#.....",
+  "..#........#....",
+  "..#.WW.....#....",
+  ".#..WW......#...",
+  ".#...........#..",
+  ".#...........#..",
+  "..#.........#...",
+  "..#.........#...",
+  "...#.......#....",
+  "....#.....#.....",
+  ".....#...#......",
+  "......###.......",
+  "................",
+];
 
 export default function Home() {
   const [screen, setScreen] = useState<Screen>("menu");
@@ -136,20 +218,20 @@ export default function Home() {
     if (typeof window === "undefined") return "ryul";
     return (localStorage.getItem(CHAR_KEY) as CharId) || "ryul";
   });
+  const [previewChar, setPreviewChar] = useState<CharId>("ryul");
   const [previewMood, setPreviewMood] = useState<Mood>("idle");
   const [hud, setHud] = useState({ score: 0, lives: 3, combo: 0 });
   const [best, setBest] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [count, setCount] = useState<number | null>(null);
+  const [shaking, setShaking] = useState(false);
   const [muted, setMutedState] = useState(false);
-  const [mood, setMood] = useState<Mood>("idle");
   const [wishPending, setWishPending] = useState(false);
   const [darePending, setDarePending] = useState(false);
-  const [warning, setWarning] = useState<string | null>(null);
-  const [warningAction, setWarningAction] = useState<"wish" | "dare" | null>(
-    null,
-  );
+  const [warning, setWarning] = useState<{ title: string; body: string } | null>(null);
   const [nick, setNick] = useState("");
   const [wishText, setWishText] = useState("");
+  const [wishErr, setWishErr] = useState("");
   const [wishSent, setWishSent] = useState<Wish | null>(null);
   const [wishSending, setWishSending] = useState(false);
   const [wishes, setWishes] = useState<Wish[]>([]);
@@ -157,11 +239,14 @@ export default function Home() {
   const [wallError, setWallError] = useState<string | null>(null);
   const [openWish, setOpenWish] = useState<Wish | null>(null);
   const [saved, setSaved] = useState<Wish[]>([]);
+  const [myIds, setMyIds] = useState<string[]>([]);
   const [spinning, setSpinning] = useState(false);
   const [spinOffset, setSpinOffset] = useState(0);
+  const [winIdx, setWinIdx] = useState(-1);
   const [dareResult, setDareResult] = useState<string | null>(null);
   const [proofPreview, setProofPreview] = useState<string | null>(null);
   const [proofSent, setProofSent] = useState(false);
+  const [proofStatus, setProofStatus] = useState("");
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -183,13 +268,19 @@ export default function Home() {
   const overRef = useRef(false);
   const screenRef = useRef<Screen>("menu");
   screenRef.current = screen;
+  const countRef = useRef<number | null>(null);
+  countRef.current = count;
+  const pausedRef = useRef(false);
+  pausedRef.current = paused;
 
   const char = CHARS.find((c) => c.id === charId) || CHARS[0];
+  const preview = CHARS.find((c) => c.id === previewChar) || CHARS[0];
 
   useEffect(() => {
     try {
       setBest(Number(localStorage.getItem(BEST_KEY) || 0));
       setSaved(JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"));
+      setMyIds(JSON.parse(localStorage.getItem(MY_KEY) || "[]"));
     } catch {
       /* ignore */
     }
@@ -216,7 +307,6 @@ export default function Home() {
 
   const setMoodBoth = useCallback((m: Mood, ms = 0) => {
     moodRef.current = m;
-    setMood(m);
     moodUntilRef.current = ms > 0 ? performance.now() + ms : 0;
   }, []);
 
@@ -226,14 +316,14 @@ export default function Home() {
     try {
       setWishes(await listWishes());
     } catch {
-      setWallError("Gagal memuat Wish Wall. Coba lagi.");
+      setWallError("Wish Wall belum bisa dimuat.");
     } finally {
       setWallLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (screen !== "wall") return;
+    if (screen !== "wall" && screen !== "saved") return;
     void refreshWall();
     const t = setInterval(() => void refreshWall(), 30000);
     return () => clearInterval(t);
@@ -250,15 +340,24 @@ export default function Home() {
   const go = useCallback(
     (s: Screen) => {
       if (s === "game" && wishPending) {
-        setWarning("ISI WISH DULU!");
-        setWarningAction("wish");
+        setWarning({
+          title: "★ ISI WISH DULU! ★",
+          body: "Kamu udah menang! Sebelum main lagi, tulis dulu wish mensiversary ke-10 buat Blurred Boundaries dan tap SUBMIT WISH. Wish terkirim = kamu boleh main lagi!",
+        });
         return;
       }
       if (s === "game" && darePending) {
         setWarning(
-          dareResult ? "KIRIM BUKTI DARE DULU!" : "JALANI DARE DULU!",
+          dareResult
+            ? {
+                title: "KIRIM BUKTI DARE DULU!",
+                body: "Dare-mu udah nunggu! Lakukan dare-nya, screenshot hasilnya, lalu kirim buktinya di kolom BUKTI DARE. Bukti terkirim = kamu boleh main lagi!",
+              }
+            : {
+                title: "JALANI DARE DULU!",
+                body: "Kamu kalah, jadi harus terima dare dulu! Putar Dare Carousel-nya, lakukan dare-nya, screenshot hasilnya, lalu kirim buktinya — baru boleh main lagi.",
+              },
         );
-        setWarningAction("dare");
         return;
       }
       playClick();
@@ -283,12 +382,23 @@ export default function Home() {
     setMoodBoth("idle");
     setPaused(false);
     setWishSent(null);
+    setWishErr("");
     setNick("");
     setWishText("");
     playClick();
     startMusic();
     setScreen("game");
+    setCount(3);
   }, [setMoodBoth]);
+
+  // Countdown 3, 2, 1, GO! (620ms per step, Muse version).
+  useEffect(() => {
+    if (count === null) return;
+    const t = window.setTimeout(() => {
+      setCount((c) => (c === null || c <= 0 ? null : c - 1));
+    }, 620);
+    return () => window.clearTimeout(t);
+  }, [count]);
 
   const winGame = useCallback(() => {
     overRef.current = true;
@@ -325,8 +435,10 @@ export default function Home() {
     setDareResult(null);
     setProofPreview(null);
     setProofSent(false);
+    setProofStatus("");
     setSpinning(false);
     setSpinOffset(0);
+    setWinIdx(-1);
     setMoodBoth("gameover");
     setScreen("dare");
   }, [setMoodBoth]);
@@ -364,7 +476,8 @@ export default function Home() {
       if (screenRef.current !== "game") return;
       const dt = Math.min(2.5, (now - lastRef.current) / 16.7);
       lastRef.current = now;
-      if (!paused) {
+      const frozen = pausedRef.current || countRef.current !== null;
+      if (!frozen) {
         elapsedRef.current += dt / 60;
         const p = playerRef.current;
         if (p.dir !== 0) {
@@ -395,10 +508,11 @@ export default function Home() {
         for (const it of itemsRef.current) {
           it.y += it.vy * dt;
           it.rot += it.spin * dt;
-          const catchY = CH - 96;
+          // Catch window (Muse version): basket top +10..+30, |dx| < 46.
           if (
-            Math.abs(it.y - catchY) < 34 &&
-            Math.abs(it.x - p.x) <= CATCH_R
+            it.y >= BASKET_Y + 10 &&
+            it.y <= BASKET_Y + 30 &&
+            Math.abs(it.x - p.x) < CATCH_R
           ) {
             if (it.kind === "banana") {
               scoreRef.current += 10;
@@ -427,12 +541,15 @@ export default function Home() {
               livesRef.current -= 1;
               comboRef.current = 0;
               shakeRef.current = 9;
+              setShaking(true);
+              window.setTimeout(() => setShaking(false), 340);
               setHud({
                 score: scoreRef.current,
                 lives: livesRef.current,
                 combo: comboRef.current,
               });
               setMoodBoth("hurt", 1000);
+              floatsRef.current.push({ x: it.x, y: it.y - 10, text: "-1 ♥", life: 40, bad: true });
               burst(it.x, it.y, "#222222", 18);
               playBomb();
             }
@@ -465,49 +582,59 @@ export default function Home() {
           setMoodBoth("idle");
         }
       }
-      // draw
+      // ---- draw (Muse version stage) ----
       ctx.save();
-      if (shakeRef.current > 0.5) {
-        ctx.translate(
-          (Math.random() - 0.5) * shakeRef.current,
-          (Math.random() - 0.5) * shakeRef.current,
-        );
-        shakeRef.current *= 0.86;
+      ctx.fillStyle = "#AEE7FF";
+      ctx.fillRect(0, 0, CW, CH);
+      // pixel clouds
+      ctx.fillStyle = "#ffffff";
+      const clouds: [number, number][] = [[40, 90], [250, 70], [330, 130], [120, 160]];
+      for (const [cx, cy] of clouds) {
+        ctx.fillRect(cx, cy, 52, 14);
+        ctx.fillRect(cx + 12, cy - 8, 28, 8);
       }
-      ctx.fillStyle = "#fff3c4";
-      ctx.fillRect(-12, -12, CW + 24, CH + 24);
-      ctx.fillStyle = "#ffe9a8";
-      for (let i = 0; i < 6; i++) {
-        ctx.fillRect(0, i * 96 + 20, CW, 2);
-      }
-      ctx.fillStyle = "#8a5a2b";
-      ctx.fillRect(0, CH - 14, CW, 14);
-      ctx.fillStyle = "#a06a33";
-      ctx.fillRect(0, CH - 14, CW, 3);
+      // top banner
+      ctx.fillStyle = "#FFF3B0";
+      ctx.fillRect(0, 0, CW, 54);
+      ctx.fillStyle = "#17130a";
+      ctx.font = "10px 'Press Start 2P', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("★ BLURRED BOUNDARIES ★", CW / 2, 24);
+      ctx.font = "16px 'VT323', monospace";
+      ctx.fillText("~ panen pisang, jauhi bom ~", CW / 2, 44);
+      // ground
+      ctx.fillStyle = "#7ED37E";
+      ctx.fillRect(0, CH - 46, CW, 46);
+      ctx.fillStyle = "#5DBB5D";
+      ctx.fillRect(0, CH - 46, CW, 8);
+      // items
       for (const it of itemsRef.current) {
         ctx.save();
         ctx.translate(it.x, it.y);
         ctx.rotate(it.rot);
         if (it.kind === "bomb") {
-          ctx.fillStyle = "#1a1a1a";
-          ctx.beginPath();
-          ctx.arc(0, 0, 17, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#333";
-          ctx.fillRect(8, -24, 4, 10);
+          for (let r = 0; r < BOMB_MAP.length; r++) {
+            for (let c = 0; c < BOMB_MAP[r].length; c++) {
+              const ch = BOMB_MAP[r][c];
+              if (ch === "#") {
+                ctx.fillStyle = "#1a1a1a";
+                ctx.fillRect(-24 + c * 3, -24 + r * 3, 3, 3);
+              } else if (ch === "W") {
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(-24 + c * 3, -24 + r * 3, 3, 3);
+              }
+            }
+          }
           ctx.fillStyle = "#ffd23f";
           ctx.beginPath();
-          ctx.arc(12, -26, 4, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#fff";
-          ctx.beginPath();
-          ctx.arc(-6, -6, 4, 0, Math.PI * 2);
+          ctx.arc(16, -26, 4, 0, Math.PI * 2);
           ctx.fill();
         } else {
           const im = it.kind === "coin" ? coinImg() : bananaImg();
-          const s = it.kind === "coin" ? 34 : 40;
+          const s = it.kind === "coin" ? 42 : 54;
+          const h = it.kind === "coin" ? 42 : 50;
           if (im && im.complete && im.naturalWidth > 0) {
-            ctx.drawImage(im, -s / 2, -s / 2, s, s);
+            ctx.drawImage(im, -s / 2, -h / 2, s, h);
           } else {
             ctx.fillStyle = it.kind === "coin" ? "#ffd23f" : "#ffe135";
             ctx.beginPath();
@@ -517,21 +644,24 @@ export default function Home() {
         }
         ctx.restore();
       }
+      // character + basket
       const p = playerRef.current;
+      const bob = Math.sin(now / 300) * 2.5;
       const sp = sprite(moodRef.current);
       const chH = CHAR_H;
-      const chW = sp && sp.naturalWidth > 0 ? (chH * sp.naturalWidth) / sp.naturalHeight : 110;
+      const chW = sp && sp.naturalWidth > 0 ? (chH * sp.naturalWidth) / sp.naturalHeight : 96;
       if (sp && sp.complete && sp.naturalWidth > 0) {
-        ctx.drawImage(sp, p.x - chW / 2, CH - 16 - chH, chW, chH);
+        ctx.drawImage(sp, p.x - chW / 2, CH - 46 - chH + bob, chW, chH);
       }
       const bk = basketImg();
       const bkH = (BASKET_W * 646) / 720;
       if (bk && bk.complete && bk.naturalWidth > 0) {
-        ctx.drawImage(bk, p.x - BASKET_W / 2, CH - 16 - bkH + 4, BASKET_W, bkH);
+        ctx.drawImage(bk, p.x - BASKET_W / 2, BASKET_Y, BASKET_W, bkH);
       } else {
         ctx.fillStyle = "#b5792e";
-        ctx.fillRect(p.x - BASKET_W / 2, CH - 70, BASKET_W, 54);
+        ctx.fillRect(p.x - BASKET_W / 2, BASKET_Y, BASKET_W, 54);
       }
+      // particles
       for (const pt of partsRef.current) {
         ctx.fillStyle = pt.color;
         ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
@@ -541,29 +671,24 @@ export default function Home() {
         pt.life -= 1;
       }
       partsRef.current = partsRef.current.filter((pt) => pt.life > 0);
-      ctx.font = "20px 'Press Start 2P', monospace";
+      // floating scores
+      ctx.font = "15px 'Press Start 2P', monospace";
       ctx.textAlign = "center";
       for (const f of floatsRef.current) {
-        ctx.fillStyle = "#d9480f";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(f.text, f.x + 2, f.y + 2);
+        ctx.fillStyle = f.bad ? "#ff4757" : "#b97e00";
         ctx.fillText(f.text, f.x, f.y);
         f.y -= 1;
         f.life -= 1;
       }
       floatsRef.current = floatsRef.current.filter((f) => f.life > 0);
       ctx.restore();
-      if (paused) {
-        ctx.fillStyle = "rgba(0,0,0,0.45)";
-        ctx.fillRect(0, 0, CW, CH);
-        ctx.fillStyle = "#fff";
-        ctx.font = "22px 'Press Start 2P', monospace";
-        ctx.textAlign = "center";
-        ctx.fillText("PAUSED", CW / 2, CH / 2);
-      }
       rafRef.current = requestAnimationFrame(frame);
     };
     rafRef.current = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(rafRef.current);
-  }, [screen, paused, char.id, gameOver, winGame, setMoodBoth]);
+  }, [screen, char.id, gameOver, winGame, setMoodBoth]);
 
   // Keyboard controls.
   useEffect(() => {
@@ -607,22 +732,59 @@ export default function Home() {
     playerRef.current.dir = 0;
   };
 
-  const submitWishForm = async () => {
-    if (!nick.trim() || !wishText.trim()) {
-      setWarning("Isi nickname dan wish-nya dulu ya!");
-      setWarningAction(null);
+  const playAgain = useCallback(() => {
+    if (wishPending) {
+      setWarning({
+        title: "★ ISI WISH DULU! ★",
+        body: "Kamu udah menang! Sebelum main lagi, tulis dulu wish mensiversary ke-10 buat Blurred Boundaries dan tap SUBMIT WISH. Wish terkirim = kamu boleh main lagi!",
+      });
       return;
     }
+    if (darePending) {
+      setWarning(
+        dareResult
+          ? {
+              title: "KIRIM BUKTI DARE DULU!",
+              body: "Dare-mu udah nunggu! Lakukan dare-nya, screenshot hasilnya, lalu kirim buktinya di kolom BUKTI DARE. Bukti terkirim = kamu boleh main lagi!",
+            }
+          : {
+              title: "JALANI DARE DULU!",
+              body: "Kamu kalah, jadi harus terima dare dulu! Putar Dare Carousel-nya, lakukan dare-nya, screenshot hasilnya, lalu kirim buktinya — baru boleh main lagi.",
+            },
+      );
+      return;
+    }
+    startGame();
+  }, [wishPending, darePending, dareResult, startGame]);
+
+  const submitWishForm = async () => {
+    if (nick.trim().length < 2) {
+      setWishErr("Isi nickname dulu ya (min. 2 huruf).");
+      return;
+    }
+    if (wishText.trim().length < 5) {
+      setWishErr("Tulis wish-nya dulu ya (min. 5 huruf).");
+      return;
+    }
+    setWishErr("");
     setWishSending(true);
     try {
-      const w = await submitWish(nick.trim(), wishText.trim());
+      const w = await submitWish(nick.trim(), wishText.trim().slice(0, 280));
       setWishSent(w);
       setWishPending(false);
+      setMyIds((prev) => {
+        const next = [...prev, w.id];
+        try {
+          localStorage.setItem(MY_KEY, JSON.stringify(next));
+        } catch {
+          /* ignore */
+        }
+        return next;
+      });
       playWin();
       void refreshWall();
     } catch {
-      setWarning("Gagal mengirim wish. Coba lagi.");
-      setWarningAction(null);
+      setWishErr("Gagal mengirim wish. Coba lagi.");
     } finally {
       setWishSending(false);
     }
@@ -635,31 +797,37 @@ export default function Home() {
     setDareResult(null);
     setProofSent(false);
     setProofPreview(null);
+    setProofStatus("");
+    setWinIdx(-1);
     const idx = Math.floor(Math.random() * DARES.length);
-    const cardW = 150;
-    const target = (DARES.length * 2 + idx) * cardW;
+    const cardStep = 180;
+    const target = (15 + idx) * cardStep;
     setSpinOffset(target);
     window.setTimeout(() => {
+      setWinIdx(15 + idx);
       setDareResult(DARES[idx]);
       setSpinning(false);
-    }, 1700);
+    }, 3750);
   };
 
   const onProofFile = (f: File | undefined) => {
     if (!f) return;
     const r = new FileReader();
-    r.onload = () => setProofPreview(String(r.result));
+    r.onload = () => {
+      setProofPreview(String(r.result));
+      setProofStatus("SS kepilih — tinggal tap KIRIM BUKTI!");
+    };
     r.readAsDataURL(f);
   };
 
   const sendProof = () => {
     if (!proofPreview) {
-      setWarning("Pilih screenshot buktinya dulu!");
-      setWarningAction(null);
+      setProofStatus("Pilih screenshot buktinya dulu!");
       return;
     }
     setProofSent(true);
     setDarePending(false);
+    setProofStatus("BUKTI TERKIRIM! Tombol MAIN LAGI udah kebuka. Gas main lagi!");
     playWin();
   };
 
@@ -676,323 +844,461 @@ export default function Home() {
     });
   };
 
-  const btn: React.CSSProperties = {
-    display: "block",
-    width: "100%",
-    padding: "13px 10px",
-    margin: "8px 0",
-    background: "#1a1a1a",
-    color: "#ffd23f",
-    border: "3px solid #1a1a1a",
-    borderRadius: 10,
-    fontFamily: "'Press Start 2P', monospace",
-    fontSize: 12,
-    cursor: "pointer",
-    boxShadow: "0 4px 0 #00000055",
-  };
-  const btnYellow: React.CSSProperties = {
-    ...btn,
-    background: "#ffd23f",
-    color: "#1a1a1a",
-  };
-  const card: React.CSSProperties = {
-    background: "#fff8dc",
-    border: "3px solid #1a1a1a",
-    borderRadius: 12,
-    padding: 12,
-  };
-  const wrap: React.CSSProperties = {
-    maxWidth: 390,
-    margin: "0 auto",
-    minHeight: "100dvh",
-    background: "#ffd23f",
-    padding: "12px 12px 20px",
-    position: "relative",
-  };
-  const title: React.CSSProperties = {
-    fontFamily: "'Press Start 2P', monospace",
-    fontSize: 20,
-    lineHeight: 1.5,
-    textAlign: "center",
-    color: "#1a1a1a",
-    margin: "8px 0 2px",
-  };
+  const isSaved = (id: string) => saved.some((s) => s.id === id);
+  const isMine = (id: string) => myIds.includes(id) || wishSent?.id === id;
+
+  const wishCard = (w: Wish) => (
+    <div
+      key={w.id}
+      className={`wish-card${isMine(w.id) ? " mine" : ""}`}
+      onClick={() => setOpenWish(w)}
+    >
+      <button
+        className={`save-btn${isSaved(w.id) ? " saved" : ""}`}
+        aria-label="Simpan wish"
+        onClick={(e) => {
+          e.stopPropagation();
+          toggleSave(w);
+        }}
+      >
+        {isSaved(w.id) ? "★" : "☆"}
+      </button>
+      <div className="from">{w.nickname}</div>
+      <p className="txt">{w.wish}</p>
+      <div className="date">
+        {fmtDate(w.created_at)}
+        {isMine(w.id) ? " • wish barumu!" : ""}
+      </div>
+    </div>
+  );
 
   return (
-    <div style={wrap}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span style={{ fontFamily: "'Press Start 2P', monospace", fontSize: 10 }}>
-          ★ BLURRED BOUNDARIES ★
-        </span>
-        <button
-          onClick={toggleMute}
-          style={{
-            background: "#fff8dc",
-            border: "2px solid #1a1a1a",
-            borderRadius: 8,
-            padding: "6px 10px",
-            cursor: "pointer",
-            fontSize: 16,
-          }}
-          aria-label="Mute / unmute"
-        >
-          {muted ? "🔇" : "🔊"}
-        </button>
+    <>
+      <div className="sky" aria-hidden>
+        {SKY_BANANAS.map((b, i) => (
+          <span
+            key={i}
+            style={{
+              left: `${b.left}%`,
+              top: `${b.top}%`,
+              animationDuration: `${b.dur}s`,
+            }}
+          >
+            🍌
+          </span>
+        ))}
       </div>
-
-      {screen === "menu" && (
-        <div>
-          <h1 style={title}>BLURRED BOUNDARIES: BANANAS!</h1>
-          <p style={{ textAlign: "center", fontSize: 20, margin: "2px 0 10px" }}>
-            🍌 Pixel arcade edisi spesial mensiversary ke-10 🍌
-          </p>
-          <div style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 8 }}>
-            {CHARS.map((c) => (
-              <img
-                key={c.id}
-                src={`/assets/${c.id}_pose_00.png`}
-                alt={c.name}
-                style={{ width: 52, height: 60, objectFit: "contain" }}
-              />
-            ))}
-          </div>
-          <p style={{ textAlign: "center", fontSize: 19, margin: "4px 0" }}>
-            Best score: <b>{best}</b> • Target menang: <b>{WIN_TARGET}</b>
-          </p>
-          <button style={btnYellow} onClick={startGame}>▶ PLAY GAME</button>
-          <button style={btn} onClick={() => go("character")}>CHARACTER</button>
-          <button style={btn} onClick={() => go("wall")}>WISH WALL</button>
-          <button style={btn} onClick={() => go("saved")}>SAVED WISHES ({saved.length})</button>
-          <button style={btn} onClick={() => go("howto")}>HOW TO PLAY</button>
-          <p style={{ textAlign: "center", fontSize: 17, color: "#5a4a00" }}>
-            {hasSharedDb
-              ? "Wish tersimpan di database bersama — kelihatan semua orang."
-              : "Mode lokal: isi Supabase URL + key di Vercel untuk database bersama."}
-          </p>
+      <div className="wrap">
+        <div className="topbar">
+          <span className="chip">
+            ★ BEST <b>{best}</b>
+          </span>
+          <button className="icon-btn" onClick={toggleMute} aria-label="Mute / unmute">
+            {muted ? "🔇" : "🔊"}
+          </button>
         </div>
-      )}
 
-      {screen === "character" && (
-        <div>
-          <h1 style={{ ...title, fontSize: 16 }}>CHOOSE YOUR MEMBER</h1>
-          <div style={{ textAlign: "center", margin: "8px 0" }}>
-            <img
-              src={`/assets/${char.id}_pose_0${POSE[previewMood]}.png`}
-              alt={char.name}
-              style={{ width: 130, height: 150, objectFit: "contain" }}
-            />
-            <div style={{ display: "flex", justifyContent: "center", gap: 6, marginTop: 4 }}>
-              {MOODS.map((m) => (
-                <button
-                  key={m}
-                  onClick={() => setPreviewMood(m)}
-                  title={MOOD_LABEL[m]}
-                  style={{
-                    border: previewMood === m ? "3px solid #1a1a1a" : "2px solid #999",
-                    borderRadius: 8,
-                    background: "#fff8dc",
-                    padding: 2,
-                    cursor: "pointer",
-                  }}
-                >
-                  <img
-                    src={`/assets/${char.id}_pose_0${POSE[m]}.png`}
-                    alt={MOOD_LABEL[m]}
-                    style={{ width: 42, height: 42, objectFit: "contain", display: "block" }}
-                  />
-                </button>
-              ))}
+        {screen === "menu" && (
+          <div className="screen on">
+            <div className="hero">
+              <span className="logo-badge">BLURRED BOUNDARIES</span>
+              <h1>
+                BLURRED
+                <br />
+                BOUNDARIES:
+                <br />
+                <span className="gold">BANANAS!</span>
+              </h1>
+              <p className="sub">
+                Tangkap pisangnya, hindari bomnya, kumpulkan <b>150 poin</b> buat menang!
+              </p>
+              <div className="squad">
+                {CHARS.map((c) => (
+                  <img key={c.id} src={`/assets/${c.id}_pose_00.png`} alt={c.name} />
+                ))}
+              </div>
+              <span className="tag">★ MENSIVERSARY KE-10 ★</span>
             </div>
-            <p style={{ fontSize: 17, margin: "4px 0 0" }}>
-              Preview: <b>{MOOD_LABEL[previewMood]}</b>
+            <div className="menu">
+              <button className="btn primary" onClick={startGame}>
+                ▶ PLAY GAME
+              </button>
+              <button className="btn" onClick={() => go("character")}>
+                🎮 CHARACTER
+              </button>
+              <button className="btn cyan" onClick={() => go("wall")}>
+                ✨ WISH WALL
+              </button>
+              <button className="btn pink" onClick={() => go("saved")}>
+                ★ SAVED WISHES ({saved.length})
+              </button>
+              <button className="btn" onClick={() => go("howto")}>
+                HOW TO PLAY
+              </button>
+            </div>
+            <p className="menu-note">
+              Pemain aktif: <b>{char.name.toUpperCase()}</b> — ganti di menu CHARACTER ya!
             </p>
           </div>
-          {CHARS.map((c) => (
-            <div
-              key={c.id}
-              onClick={() => {
-                setCharId(c.id);
-                setPreviewMood("idle");
-                playClick();
-              }}
-              style={{
-                ...card,
-                margin: "8px 0",
-                cursor: "pointer",
-                background: c.id === charId ? "#ffe066" : "#fff8dc",
-                borderLeft: `8px solid ${c.color}`,
-              }}
-            >
-              <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-                <img
-                  src={`/assets/${c.id}_pose_00.png`}
-                  alt={c.name}
-                  style={{ width: 56, height: 64, objectFit: "contain" }}
-                />
-                <div>
-                  <div style={{ fontFamily: "'Press Start 2P', monospace", fontSize: 12 }}>
-                    {c.id === charId ? "★ " : ""}{c.name.toUpperCase()}
-                    {c.id === charId ? " — PILIHANKU" : ""}
-                  </div>
-                  <p style={{ fontSize: 18, lineHeight: 1.25, margin: "6px 0 0" }}>{c.desc}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-          <button style={btnYellow} onClick={startGame}>▶ PLAY GAME</button>
-          <button style={btn} onClick={() => go("menu")}>← MENU</button>
-        </div>
-      )}
+        )}
 
-      {screen === "game" && (
-        <div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 20 }}>
-            <span>SKOR <b>{hud.score}</b></span>
-            <span>★ BEST {best}</span>
-            <span>{"❤️".repeat(hud.lives)}{"🖤".repeat(Math.max(0, 3 - hud.lives))}</span>
-          </div>
-          <div style={{ fontSize: 18, margin: "2px 0" }}>
-            {char.name} • Target {WIN_TARGET} • Combo x{hud.combo}
-          </div>
-          <div style={{ height: 8, background: "#fff8dc", border: "2px solid #1a1a1a", borderRadius: 5, overflow: "hidden" }}>
-            <div style={{ height: "100%", width: `${Math.min(100, (hud.score / WIN_TARGET) * 100)}%`, background: "#2f9e44" }} />
-          </div>
-          <canvas
-            ref={canvasRef}
-            width={CW}
-            height={CH}
-            onPointerDown={canvasPointer}
-            onPointerMove={(e) => {
-              if (e.buttons > 0) canvasPointer(e);
-            }}
-            style={{ width: "100%", maxWidth: 390, display: "block", border: "3px solid #1a1a1a", borderRadius: 12, background: "#fff3c4", marginTop: 6 }}
-          />
-          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-            <button
-              style={{ ...btn, margin: 0, flex: 1, fontSize: 18, padding: "10px 0" }}
-              onPointerDown={() => { playerRef.current.dir = -1; }}
-              onPointerUp={() => { playerRef.current.dir = 0; }}
-              onPointerLeave={() => { playerRef.current.dir = 0; }}
-            >◀</button>
-            <button style={{ ...btn, margin: 0, flex: 1 }} onClick={() => setPaused((v) => !v)}>
-              {paused ? "▶ RESUME" : "⏸ PAUSE"}
-            </button>
-            <button
-              style={{ ...btn, margin: 0, flex: 1, fontSize: 18, padding: "10px 0" }}
-              onPointerDown={() => { playerRef.current.dir = 1; }}
-              onPointerUp={() => { playerRef.current.dir = 0; }}
-              onPointerLeave={() => { playerRef.current.dir = 0; }}
-            >▶</button>
-          </div>
-          {paused && (
-            <div style={{ ...card, marginTop: 8, textAlign: "center" }}>
-              <b style={{ fontSize: 20 }}>PAUSED</b>
-              <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-                <button style={{ ...btnYellow, margin: 0, flex: 1 }} onClick={() => setPaused(false)}>RESUME</button>
-                <button style={{ ...btn, margin: 0, flex: 1 }} onClick={startGame}>RESTART</button>
-                <button style={{ ...btn, margin: 0, flex: 1 }} onClick={() => { stopMusic(); go("menu"); }}>MENU</button>
-              </div>
-            </div>
-          )}
-          <p style={{ textAlign: "center", fontSize: 17, margin: "6px 0 0" }}>
-            Gerakkan dengan ◀ ▶ / A D, atau seret di layar. Tangkap pisang +10, koin +25, hindari bom!
-          </p>
-        </div>
-      )}
-
-      {screen === "win" && (
-        <div>
-          <h1 style={{ ...title, fontSize: 18 }}>🎉 KAMU MENANG! 🎉</h1>
-          <p style={{ textAlign: "center", fontSize: 20, margin: "4px 0" }}>Skor {hud.score} • {char.name}</p>
-          <div style={{ textAlign: "center" }}>
-            <img src={`/assets/${char.id}_pose_01.png`} alt={char.name} style={{ width: 96, height: 110, objectFit: "contain" }} />
-          </div>
-          {!wishSent ? (
-            <div style={{ ...card, padding: 10 }}>
-              <b style={{ fontSize: 20 }}>Make a Wish for Blurred Boundaries</b>
-              <p style={{ fontSize: 18, margin: "4px 0 8px", lineHeight: 1.2 }}>
-                Mensiversary ke-10! Tulis wish untuk mereka:
-              </p>
-              <input
-                value={nick}
-                onChange={(e) => setNick(e.target.value)}
-                placeholder="Nickname kamu"
-                style={{ width: "100%", padding: 8, fontSize: 18, fontFamily: "inherit", border: "2px solid #1a1a1a", borderRadius: 8, marginBottom: 6 }}
-              />
-              <textarea
-                value={wishText}
-                onChange={(e) => setWishText(e.target.value)}
-                placeholder="Tulis wish mensiversary..."
-                rows={3}
-                style={{ width: "100%", padding: 8, fontSize: 18, fontFamily: "inherit", border: "2px solid #1a1a1a", borderRadius: 8, resize: "none" }}
-              />
-            </div>
-          ) : (
-            <div style={{ ...card, padding: 10, textAlign: "center" }}>
-              <b style={{ fontSize: 20 }}>💛 Wish terkirim!</b>
-              <p style={{ fontSize: 19, margin: "6px 0 0", lineHeight: 1.25 }}>
-                “{wishSent.wish}” — {wishSent.nickname}
-              </p>
-              <p style={{ fontSize: 17, margin: "4px 0 0" }}>Wish kamu sudah ada di Wish Wall untuk semua orang.</p>
-            </div>
-          )}
-          <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
-            {!wishSent && (
-              <button style={{ ...btnYellow, margin: 0, flex: 1.2, fontSize: 10, padding: "12px 4px" }} onClick={submitWishForm} disabled={wishSending}>
-                {wishSending ? "MENGIRIM..." : "SUBMIT WISH"}
+        {screen === "character" && (
+          <div className="screen on">
+            <div className="backrow">
+              <button className="btn small" onClick={() => go("menu")}>
+                ‹ MENU
               </button>
-            )}
-            <button style={{ ...btn, margin: 0, flex: 1, fontSize: 10, padding: "12px 4px" }} onClick={() => go("game")}>MAIN LAGI</button>
-            <button style={{ ...btn, margin: 0, flex: 1, fontSize: 10, padding: "12px 4px" }} onClick={() => go("wall")}>WISH WALL</button>
-            <button style={{ ...btn, margin: 0, flex: 0.7, fontSize: 10, padding: "12px 4px" }} onClick={() => go("menu")}>MENU</button>
-          </div>
-        </div>
-      )}
-
-      {screen === "dare" && (
-        <div>
-          <h1 style={{ ...title, fontSize: 16 }}>😢 GAME OVER</h1>
-          <p style={{ textAlign: "center", fontSize: 19, margin: "4px 0" }}>Skor {hud.score} • {char.name}</p>
-          <div style={{ textAlign: "center" }}>
-            <img src={`/assets/${char.id}_pose_06.png`} alt={char.name} style={{ width: 84, height: 96, objectFit: "contain" }} />
-          </div>
-          <div style={{ ...card, padding: 10 }}>
-            <b style={{ fontSize: 20 }}>🎡 DARE CAROUSEL</b>
-            <div style={{ overflow: "hidden", margin: "8px 0", border: "2px solid #1a1a1a", borderRadius: 8, background: "#fff" }}>
-              <div
-                style={{
-                  display: "flex",
-                  transform: `translateX(${-spinOffset}px)`,
-                  transition: spinning ? "transform 1.7s cubic-bezier(.15,.8,.25,1)" : "none",
-                  width: DARES.length * 3 * 150,
-                }}
-              >
-                {[...DARES, ...DARES, ...DARES].map((d, i) => (
+            </div>
+            <div className="panel">
+              <h2>
+                CHOOSE YOUR
+                <br />
+                MEMBER
+              </h2>
+              <p className="lead">
+                Pilih member Blurred Boundaries yang mau kamu mainkan. Tap kartunya buat
+                memilih, tap gambar ekspresi kecil-kecilnya buat lihat preview-nya!
+              </p>
+              <div className="char-grid">
+                {CHARS.map((c) => (
                   <div
-                    key={i}
-                    style={{
-                      minWidth: 146,
-                      margin: 2,
-                      padding: 8,
-                      fontSize: 17,
-                      lineHeight: 1.2,
-                      background: i % 5 === 0 ? "#ffe066" : "#fff8dc",
-                      border: "2px solid #1a1a1a",
-                      borderRadius: 8,
+                    key={c.id}
+                    className={`char-card${c.id === charId ? " sel" : ""}`}
+                    onClick={() => {
+                      setCharId(c.id);
+                      setPreviewChar(c.id);
+                      setPreviewMood("idle");
+                      playClick();
                     }}
                   >
-                    {d}
+                    <span className="sel-tag">PILIHANKU!</span>
+                    <div className="stage">
+                      <img
+                        className="char-sprite"
+                        src={`/assets/${c.id}_pose_00.png`}
+                        alt={c.name}
+                      />
+                    </div>
+                    <h3>
+                      <span className="accent" style={{ background: c.color }} />
+                      {c.name.toUpperCase()}
+                    </h3>
+                    <p className="desc">{c.desc}</p>
+                    <div className="face-row">
+                      {MOODS.map((m) => (
+                        <button
+                          key={m}
+                          className={`face-chip${
+                            previewChar === c.id && previewMood === m ? " on" : ""
+                          }`}
+                          title={MOOD_LABEL[m]}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setPreviewChar(c.id);
+                            setPreviewMood(m);
+                            playClick();
+                          }}
+                        >
+                          <img
+                            src={`/assets/${c.id}_pose_0${POSE[m]}.png`}
+                            alt={MOOD_LABEL[m]}
+                          />
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 ))}
               </div>
+              <div className="preview-bar">
+                <img
+                  src={`/assets/${preview.id}_pose_0${POSE[previewMood]}.png`}
+                  alt={preview.name}
+                />
+                <div>
+                  <div className="ps">
+                    {preview.name.toUpperCase()} • {MOOD_LABEL[previewMood].toUpperCase()}
+                  </div>
+                  <p>
+                    {preview.name} {MOOD_LINE[previewMood]}
+                  </p>
+                </div>
+              </div>
+              <div className="btnrow">
+                <button
+                  className="btn primary"
+                  onClick={() => {
+                    setCharId(previewChar);
+                    startGame();
+                  }}
+                >
+                  ▶ MAIN PAKAI KARAKTER INI
+                </button>
+              </div>
             </div>
-            <button style={btnYellow} onClick={spinDare} disabled={spinning}>
-              {spinning ? "MEMUTAR..." : "🎡 SPIN"}
-            </button>
-            {dareResult && (
-              <div style={{ marginTop: 8 }}>
-                <b style={{ fontSize: 20 }}>DARE KAMU:</b>
-                <p style={{ fontSize: 19, lineHeight: 1.3, margin: "4px 0" }}>{dareResult}</p>
+          </div>
+        )}
+
+        {screen === "game" && (
+          <div className="screen on">
+            <div className="hud">
+              <span className="chip">
+                SCORE <b>{hud.score}</b>
+              </span>
+              <span className="chip">
+                BEST <b>{best}</b>
+              </span>
+              <span className="chip">
+                <span className="hearts">
+                  {[0, 1, 2].map((i) => (
+                    <span key={i} className={i < hud.lives ? "live" : "lost"}>
+                      ♥
+                    </span>
+                  ))}
+                </span>
+              </span>
+              <span className="chip">
+                <b>{char.name.toUpperCase()}</b>
+              </span>
+              <button className="icon-btn" onClick={() => setPaused((v) => !v)} aria-label="Pause">
+                ❚❚
+              </button>
+            </div>
+            <div className="goalbar">
+              <div
+                className="fill"
+                style={{ width: `${Math.min(100, (hud.score / WIN_TARGET) * 100)}%` }}
+              />
+              <div className="lbl">
+                GOAL {hud.score} / {WIN_TARGET}
+              </div>
+            </div>
+            <div className="stage-wrap">
+              <div className={`stage${shaking ? " shake" : ""}`}>
+                <canvas
+                  ref={canvasRef}
+                  width={CW}
+                  height={CH}
+                  onPointerDown={canvasPointer}
+                  onPointerMove={(e) => {
+                    if (e.buttons > 0) canvasPointer(e);
+                  }}
+                />
+              </div>
+              <div className={`overlay${count !== null ? " on" : ""}`}>
+                <div className="card">
+                  <h3>{count === 0 ? "GO!" : "SIAP-SIAP!"}</h3>
+                  <p>
+                    <span className="count">{count === 0 ? "GO!" : count}</span>
+                  </p>
+                </div>
+              </div>
+              <div className={`overlay${paused && count === null ? " on" : ""}`}>
+                <div className="card">
+                  <h3>❚❚ PAUSED</h3>
+                  <p>Pisangnya lagi nungguin kamu…</p>
+                  <button className="btn primary" onClick={() => setPaused(false)}>
+                    ▶ RESUME
+                  </button>
+                  <button className="btn" onClick={startGame}>
+                    ↻ RESTART
+                  </button>
+                  <button
+                    className="btn"
+                    onClick={() => {
+                      stopMusic();
+                      go("menu");
+                    }}
+                  >
+                    ‹ MENU
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div className="touch-row">
+              <button
+                className="touch-btn"
+                aria-label="Kiri"
+                onPointerDown={() => {
+                  playerRef.current.dir = -1;
+                }}
+                onPointerUp={() => {
+                  playerRef.current.dir = 0;
+                }}
+                onPointerLeave={() => {
+                  playerRef.current.dir = 0;
+                }}
+              >
+                ◀
+              </button>
+              <button
+                className="touch-btn"
+                aria-label="Kanan"
+                onPointerDown={() => {
+                  playerRef.current.dir = 1;
+                }}
+                onPointerUp={() => {
+                  playerRef.current.dir = 0;
+                }}
+                onPointerLeave={() => {
+                  playerRef.current.dir = 0;
+                }}
+              >
+                ▶
+              </button>
+            </div>
+            <div className="game-btns">
+              <button className="btn small" onClick={startGame}>
+                ↻ RESTART
+              </button>
+              <button className="btn small" onClick={() => go("character")}>
+                GANTI KARAKTER
+              </button>
+              <button
+                className="btn small"
+                onClick={() => {
+                  stopMusic();
+                  go("menu");
+                }}
+              >
+                ‹ MENU
+              </button>
+            </div>
+            <p className="hint">Geser ◀ ▶ / tombol A-D / seret jarimu di layar permainan.</p>
+          </div>
+        )}
+
+        {screen === "win" && (
+          <div className="screen on">
+            <div className="panel">
+              <div className="stars">★ ★ ★ ★ ★</div>
+              <h2>
+                YOU WIN!
+                <br />
+                MAKE A WISH FOR
+                <br />
+                BLURRED BOUNDARIES
+              </h2>
+              <p className="lead">
+                Kamu mencapai <b>150 poin</b>! {char.name} bangga banget sama kamu! Ini momen
+                spesial: <b>mensiversary ke-10 Blurred Boundaries</b>! Tulis wish terbaikmu
+                buat merayakan 10 bulan perjalanan mereka — wish-mu bakal tampil di Wish Wall
+                buat semua fans.
+              </p>
+              {!wishSent ? (
+                <form
+                  className="wish-form"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void submitWishForm();
+                  }}
+                >
+                  <div>
+                    <label htmlFor="nick">NICKNAME KAMU</label>
+                    <input
+                      id="nick"
+                      value={nick}
+                      maxLength={24}
+                      onChange={(e) => setNick(e.target.value)}
+                      placeholder="cth: BananaShotie"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="wish">WISH MENSIVERSARY UNTUK BLURRED BOUNDARIES</label>
+                    <textarea
+                      id="wish"
+                      value={wishText}
+                      maxLength={280}
+                      onChange={(e) => setWishText(e.target.value)}
+                      placeholder="Happy mensiversary ke-10! Semoga Blurred Boundaries…"
+                    />
+                  </div>
+                  <p className="err">{wishErr}</p>
+                  <button type="submit" className="btn primary" disabled={wishSending}>
+                    ★ {wishSending ? "MENGIRIM…" : "SUBMIT WISH"} ★
+                  </button>
+                </form>
+              ) : (
+                <div className="sent-card on">
+                  <div className="wish-card mine">
+                    <div className="from">{wishSent.nickname}</div>
+                    <p className="txt" style={{ WebkitLineClamp: "unset", display: "block" }}>
+                      {wishSent.wish}
+                    </p>
+                    <div className="date">
+                      {fmtDate(wishSent.created_at)} • wish barumu!
+                    </div>
+                  </div>
+                  <p className="lead" style={{ marginTop: 10 }}>
+                    💛 Wish terkirim! Wish kamu sudah ada di Wish Wall untuk semua orang.
+                  </p>
+                </div>
+              )}
+              <div className="btnrow win-btnrow">
+                <button className="btn cyan" onClick={() => go("wall")}>
+                  LIHAT WISH WALL
+                </button>
+                <button className="btn" onClick={playAgain}>
+                  ▶ MAIN LAGI
+                </button>
+                <button className="btn" onClick={() => go("menu")}>
+                  ‹ MENU
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {screen === "dare" && (
+          <div className="screen on">
+            <div className="panel">
+              <h2 style={{ color: "#ff4757" }}>GAME OVER!</h2>
+              <p className="lead">Bomnya menang kali ini… tapi ada hukuman seru menunggumu!</p>
+              <div className="final-score">
+                <span className="chip">
+                  SCORE <b>{hud.score}</b>
+                </span>
+                <span className="chip">
+                  BEST <b>{best}</b>
+                </span>
+              </div>
+              <img
+                className="gameover-char"
+                src={`/assets/${char.id}_pose_06.png`}
+                alt={char.name}
+              />
+              <h2 style={{ marginTop: 14 }}>★ DARE CAROUSEL ★</h2>
+              <p className="lead">
+                Tekan SPIN, dan dare yang berhenti di tengah adalah tantanganmu!
+              </p>
+              <div className="dare-pointer">▼</div>
+              <div className="dare-view">
+                <div
+                  className="dare-track"
+                  style={{
+                    transform: `translateX(${-spinOffset}px)`,
+                    transition: spinning
+                      ? "transform 3.6s cubic-bezier(.12,.72,.08,1)"
+                      : "none",
+                  }}
+                >
+                  {[...DARES, ...DARES, ...DARES, ...DARES].map((d, i) => (
+                    <div key={i} className={`dare-card${i === winIdx ? " win" : ""}`}>
+                      <span className="no">DARE {(i % 5) + 1}</span>
+                      <p>{d}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className={`dare-result${dareResult ? " on" : ""}`}>
+                <div className="ps">DARE KAMU:</div>
+                <p>{dareResult}</p>
+              </div>
+              <div className={`proof-box${dareResult ? " on" : ""}`}>
+                <div className="ps">📷 BUKTI DARE</div>
+                <p>
+                  Lakukan dare-nya, screenshot hasilnya, lalu kirim buktinya di sini. Bukti
+                  terkirim = tombol MAIN LAGI kebuka!
+                </p>
                 <input
                   ref={fileRef}
                   type="file"
@@ -1000,141 +1306,176 @@ export default function Home() {
                   style={{ display: "none" }}
                   onChange={(e) => onProofFile(e.target.files?.[0])}
                 />
-                <button style={btn} onClick={() => fileRef.current?.click()}>📷 PILIH SS</button>
-                {proofPreview && (
-                  <img src={proofPreview} alt="Bukti dare" style={{ width: "100%", borderRadius: 8, border: "2px solid #1a1a1a", marginTop: 6 }} />
-                )}
-                <button style={btnYellow} onClick={sendProof} disabled={proofSent}>
-                  {proofSent ? "✅ BUKTI TERKIRIM" : "KIRIM BUKTI"}
+                {proofPreview && <img src={proofPreview} alt="Bukti dare" />}
+                <div className="btnrow">
+                  <button
+                    className="btn small cyan"
+                    onClick={() => fileRef.current?.click()}
+                    disabled={proofSent}
+                  >
+                    📷 PILIH SS
+                  </button>
+                  <button
+                    className="btn small green"
+                    onClick={sendProof}
+                    disabled={!proofPreview || proofSent}
+                  >
+                    {proofSent ? "✓ TERKIRIM" : "➤ KIRIM BUKTI"}
+                  </button>
+                </div>
+                <p className={`proof-status${proofSent ? " ok" : ""}`}>{proofStatus}</p>
+              </div>
+              <div className="btnrow">
+                <button className="btn primary" onClick={spinDare} disabled={spinning}>
+                  ↻ {spinning ? "MEMUTAR…" : dareResult ? "SPIN AGAIN" : "SPIN!"}
                 </button>
-                <button style={btn} onClick={spinDare} disabled={spinning}>🔄 SPIN LAGI</button>
               </div>
-            )}
-          </div>
-          <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
-            <button style={{ ...btn, margin: 0, flex: 1 }} onClick={() => go("game")}>MAIN LAGI</button>
-            <button style={{ ...btn, margin: 0, flex: 1 }} onClick={() => go("menu")}>MENU</button>
-          </div>
-        </div>
-      )}
-
-      {screen === "wall" && (
-        <div>
-          <h1 style={{ ...title, fontSize: 16 }}>💛 WISH WALL</h1>
-          <p style={{ textAlign: "center", fontSize: 18, margin: "4px 0 8px" }}>
-            {hasSharedDb
-              ? "Wish dari semua pemain — update tiap 30 detik."
-              : "Mode lokal — wish hanya dari browser ini."}
-          </p>
-          {wallLoading && wishes.length === 0 && <p style={{ textAlign: "center" }}>Memuat wish...</p>}
-          {wallError && <p style={{ textAlign: "center", color: "#c00" }}>{wallError}</p>}
-          {!wallLoading && wishes.length === 0 && (
-            <div style={{ ...card, textAlign: "center", padding: 20 }}>
-              <b style={{ fontSize: 22 }}>Belum ada wish</b>
-              <p style={{ fontSize: 18, margin: "6px 0 0" }}>
-                Jadilah yang pertama menulis wish mensiversary untuk Blurred Boundaries!
-              </p>
+              <div className="btnrow">
+                <button className="btn" onClick={playAgain}>
+                  ▶ MAIN LAGI
+                </button>
+                <button className="btn" onClick={() => go("menu")}>
+                  ‹ MENU
+                </button>
+              </div>
             </div>
-          )}
-          {wishes.map((w) => (
-            <div key={w.id} style={{ ...card, margin: "8px 0", cursor: "pointer" }} onClick={() => setOpenWish(w)}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <b style={{ fontSize: 20 }}>{w.nickname}</b>
-                <span style={{ fontSize: 16 }}>{fmtDate(w.created_at)}</span>
-              </div>
-              <p style={{ fontSize: 19, lineHeight: 1.25, margin: "6px 0 0" }}>{w.wish}</p>
-              <button
-                style={{ ...btn, margin: "8px 0 0", padding: "6px 0", fontSize: 11 }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggleSave(w);
-                }}
-              >
-                {saved.some((s) => s.id === w.id) ? "★ TERSIMPAN" : "☆ SAVE"}
+          </div>
+        )}
+
+        {screen === "wall" && (
+          <div className="screen on">
+            <div className="backrow">
+              <button className="btn small" onClick={() => go("menu")}>
+                ‹ MENU
+              </button>
+              <button className="btn small pink" onClick={() => go("saved")}>
+                ★ SAVED WISHES
               </button>
             </div>
-          ))}
-          <button style={btn} onClick={() => go("menu")}>← MENU</button>
-        </div>
-      )}
-
-      {screen === "saved" && (
-        <div>
-          <h1 style={{ ...title, fontSize: 16 }}>⭐ SAVED WISHES</h1>
-          {saved.length === 0 && (
-            <div style={{ ...card, textAlign: "center", padding: 20 }}>
-              <b style={{ fontSize: 20 }}>Belum ada wish tersimpan</b>
-              <p style={{ fontSize: 18, margin: "6px 0 0" }}>Buka Wish Wall lalu tekan ☆ SAVE di wish favoritmu.</p>
+            <div className="panel">
+              <h2>★ WISH WALL ★</h2>
+              <p className="lead">
+                Dinding wish fans untuk mensiversary ke-10 Blurred Boundaries. Tap kartu buat
+                baca lengkap, tap bintang buat menyimpan.
+              </p>
+              {wallLoading && wishes.length === 0 && (
+                <div className="empty">Lagi memuat wish…</div>
+              )}
+              {wallError && (
+                <div className="empty">
+                  {wallError}
+                  <div style={{ marginTop: 10 }}>
+                    <button className="btn small cyan" onClick={() => void refreshWall()}>
+                      COBA LAGI
+                    </button>
+                  </div>
+                </div>
+              )}
+              {!wallLoading && !wallError && wishes.length === 0 && (
+                <div className="empty">
+                  Belum ada wish. Menangkan game-nya dan jadi yang pertama menulis wish!
+                </div>
+              )}
+              <div className="masonry">{wishes.map((w) => wishCard(w))}</div>
             </div>
-          )}
-          {saved.map((w) => (
-            <div key={w.id} style={{ ...card, margin: "8px 0", cursor: "pointer" }} onClick={() => setOpenWish(w)}>
-              <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <b style={{ fontSize: 20 }}>{w.nickname}</b>
-                <span style={{ fontSize: 16 }}>{fmtDate(w.created_at)}</span>
+          </div>
+        )}
+
+        {screen === "saved" && (
+          <div className="screen on">
+            <div className="backrow">
+              <button className="btn small" onClick={() => go("menu")}>
+                ‹ MENU
+              </button>
+              <button className="btn small cyan" onClick={() => go("wall")}>
+                ✨ WISH WALL
+              </button>
+            </div>
+            <div className="panel">
+              <h2>★ SAVED WISHES ★</h2>
+              <p className="lead">Wish favorit yang kamu simpan ada di sini.</p>
+              {saved.length === 0 ? (
+                <div className="empty">
+                  Belum ada wish tersimpan. Buka Wish Wall lalu tap bintang pada wish
+                  favoritmu!
+                </div>
+              ) : (
+                <div className="masonry">{saved.map((w) => wishCard(w))}</div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {screen === "howto" && (
+          <div className="screen on">
+            <div className="backrow">
+              <button className="btn small" onClick={() => go("menu")}>
+                ‹ MENU
+              </button>
+            </div>
+            <div className="panel">
+              <h2>HOW TO PLAY</h2>
+              <div className="how-list">
+                {HOW_ITEMS.map((h) => (
+                  <div key={h.title} className="how-item">
+                    <span className="ic">{h.icon}</span>
+                    <p>
+                      <b>{h.title}</b>
+                      {h.text}
+                    </p>
+                  </div>
+                ))}
               </div>
-              <p style={{ fontSize: 19, lineHeight: 1.25, margin: "6px 0 0" }}>{w.wish}</p>
+              <div className="btnrow">
+                <button className="btn primary" onClick={startGame}>
+                  ▶ GAS, MAIN!
+                </button>
+              </div>
             </div>
-          ))}
-          <button style={btn} onClick={() => go("menu")}>← MENU</button>
-        </div>
-      )}
-
-      {screen === "howto" && (
-        <div>
-          <h1 style={{ ...title, fontSize: 16 }}>HOW TO PLAY</h1>
-          <div style={{ ...card, fontSize: 20, lineHeight: 1.4 }}>
-            <p>🍌 Tangkap pisang: <b>+10 poin</b></p>
-            <p>🪙 Tangkap koin emas: <b>+25 poin</b> — tidak mengurangi nyawa dan tidak memutus combo!</p>
-            <p>💣 Kena bom: <b>-1 nyawa</b> (total 3 nyawa)</p>
-            <p>🏆 Menang kalau mencapai <b>{WIN_TARGET} poin</b> — lalu isi wish mensiversary!</p>
-            <p>🎡 Kalah? Spin Dare Carousel dan kirim bukti dare untuk main lagi.</p>
-            <p>⌨️ Keyboard: ◀ ▶ atau A / D, P untuk pause.</p>
-            <p>📱 HP: seret layar atau tahan tombol ◀ ▶.</p>
-            <p>💛 Wish tersimpan di database bersama dan muncul di Wish Wall semua orang.</p>
           </div>
-          <button style={btnYellow} onClick={startGame}>▶ PLAY GAME</button>
-          <button style={btn} onClick={() => go("menu")}>← MENU</button>
-        </div>
-      )}
+        )}
+      </div>
 
-      {openWish && (
-        <div
-          style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 50 }}
-          onClick={() => setOpenWish(null)}
-        >
-          <div style={{ ...card, maxWidth: 360, width: "100%", background: "#fff8dc" }} onClick={(e) => e.stopPropagation()}>
-            <b style={{ fontSize: 22 }}>{openWish.nickname}</b>
-            <p style={{ fontSize: 16, margin: "2px 0 8px" }}>{fmtDate(openWish.created_at)}</p>
-            <p style={{ fontSize: 21, lineHeight: 1.35 }}>{openWish.wish}</p>
-            <button style={btnYellow} onClick={() => { toggleSave(openWish); }}>
-              {saved.some((s) => s.id === openWish.id) ? "★ TERSIMPAN" : "☆ SAVE"}
+      {/* Warning / replay-gate modal */}
+      <div
+        className={`modal${warning ? " on" : ""}`}
+        role="alertdialog"
+        onClick={() => setWarning(null)}
+      >
+        <div className="box" onClick={(e) => e.stopPropagation()}>
+          <h3>{warning?.title}</h3>
+          <p>{warning?.body}</p>
+          <button className="btn primary" onClick={() => setWarning(null)}>
+            OKE, SIAP!
+          </button>
+        </div>
+      </div>
+
+      {/* Wish detail modal */}
+      <div className={`modal${openWish ? " on" : ""}`} onClick={() => setOpenWish(null)}>
+        <div className="box" onClick={(e) => e.stopPropagation()}>
+          <div className="ps" style={{ fontSize: 11 }}>
+            WISH DARI: {openWish?.nickname.toUpperCase()}
+          </div>
+          <p className="wish-txt">{openWish?.wish}</p>
+          <p className="wish-date">
+            {openWish ? fmtDate(openWish.created_at) : ""}
+          </p>
+          <div className="btnrow">
+            <button
+              className="btn small"
+              onClick={() => {
+                if (openWish) toggleSave(openWish);
+              }}
+            >
+              {openWish && isSaved(openWish.id) ? "★ SAVED" : "☆ SAVE"}
             </button>
-            <button style={btn} onClick={() => setOpenWish(null)}>TUTUP</button>
+            <button className="btn small primary" onClick={() => setOpenWish(null)}>
+              TUTUP
+            </button>
           </div>
         </div>
-      )}
-
-      {warning && (
-        <div
-          style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16, zIndex: 60 }}
-          onClick={() => { setWarning(null); setWarningAction(null); }}
-        >
-          <div style={{ ...card, maxWidth: 320, width: "100%", textAlign: "center", background: "#fff8dc" }} onClick={(e) => e.stopPropagation()}>
-            <b style={{ fontFamily: "'Press Start 2P', monospace", fontSize: 14, lineHeight: 1.6 }}>{warning}</b>
-            <p style={{ fontSize: 19, margin: "8px 0 0", lineHeight: 1.3 }}>
-              {warningAction === "wish"
-                ? "Isi wish mensiversary-nya dulu, baru bisa main lagi!"
-                : warningAction === "dare"
-                  ? dareResult
-                    ? "Kirim bukti dare-nya dulu (PILIH SS → KIRIM BUKTI)!"
-                    : "Spin dare-nya dulu, lalu lakukan dan kirim buktinya!"
-                  : ""}
-            </p>
-            <button style={btnYellow} onClick={() => { setWarning(null); setWarningAction(null); }}>OKE</button>
-          </div>
-        </div>
-      )}
-    </div>
+      </div>
+    </>
   );
 }
